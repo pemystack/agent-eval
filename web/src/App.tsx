@@ -3,6 +3,8 @@ import { Layout } from "./components/Layout";
 import { Dashboard } from "./pages/Dashboard";
 import { Specs } from "./pages/Specs";
 import { Runs } from "./pages/Runs";
+import { RunDetail } from "./pages/RunDetail";
+import { Compare } from "./pages/Compare";
 
 export function App() {
   return (
@@ -11,6 +13,8 @@ export function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/specs" element={<Specs />} />
         <Route path="/runs" element={<Runs />} />
+        <Route path="/runs/:runId" element={<RunDetail />} />
+        <Route path="/compare" element={<Compare />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

@@ -16,6 +16,9 @@ export function Layout() {
           <NavLink to="/runs" className={({ isActive }) => isActive ? styles.active : ""}>
             Runs
           </NavLink>
+          <NavLink to="/compare" className={({ isActive }) => isActive ? styles.active : ""}>
+            Compare
+          </NavLink>
         </div>
       </nav>
       <main className={styles.main}>
