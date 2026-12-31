@@ -1,13 +1,15 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, Link } from "react-router-dom";
 import styles from "./Layout.module.css";
 
 export function Layout() {
   return (
     <div className={styles.layout}>
       <nav className={styles.nav}>
-        <div className={styles.logo}>Agent Eval</div>
+        <Link to="/" className={styles.logo}>
+          Agent Eval
+        </Link>
         <div className={styles.links}>
-          <NavLink to="/" end className={({ isActive }) => isActive ? styles.active : ""}>
+          <NavLink to="/dashboard" className={({ isActive }) => isActive ? styles.active : ""}>
             Dashboard
           </NavLink>
           <NavLink to="/specs" className={({ isActive }) => isActive ? styles.active : ""}>

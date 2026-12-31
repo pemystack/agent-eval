@@ -330,3 +330,31 @@ h2 {
   padding-top: 0.5rem;
   border-top: 1px solid var(--line);
 }
+
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .taskMeta {
+    display: none;
+  }
+
+  .assertionRow {
+    flex-wrap: wrap;
+  }
+
+  .assertionType {
+    min-width: unset;
+  }
+
+  .tokenBar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+}
