@@ -1,10 +1,13 @@
 h1 {
-  font-size: 1.5rem;
+  font-size: clamp(1.6rem, 2vw, 2rem);
+  letter-spacing: -0.03em;
+  color: var(--heading);
   margin-bottom: 1.5rem;
 }
 
 h2 {
-  font-size: 1.125rem;
+  font-size: 1.15rem;
+  color: var(--heading);
   margin: 2rem 0 1rem;
 }
 
@@ -15,24 +18,30 @@ h2 {
 }
 
 .stat {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
 .statValue {
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  color: var(--heading);
 }
 
 .statLabel {
-  font-size: 0.8125rem;
-  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .passed {
@@ -50,25 +59,25 @@ h2 {
 
 .table th,
 .table td {
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem 1rem;
   text-align: left;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   font-size: 0.875rem;
 }
 
 .table th {
-  color: var(--text-muted);
-  font-weight: 500;
-  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .table tbody tr:hover {
-  background: var(--bg-surface);
+  background: var(--accent-soft);
 }
 
 .empty {
-  color: var(--text-muted);
+  color: var(--muted);
   padding: 2rem 0;
 }

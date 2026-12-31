@@ -21,6 +21,9 @@ export function Layout() {
       <main className={styles.main}>
         <Outlet />
       </main>
+      <footer className={styles.footer}>
+        <span>&copy; {new Date().getFullYear()} Pemystack</span>
+      </footer>
     </div>
   );
 }

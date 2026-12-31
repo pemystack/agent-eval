@@ -65,4 +65,4 @@ def _json_match(actual: str, expected: dict | list | str) -> bool:
             return False
         return all(actual_parsed.get(k) == v for k, v in expected.items())
 
-    return actual_parsed == expected
+    return bool(actual_parsed == expected)

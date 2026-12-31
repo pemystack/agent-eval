@@ -7,46 +7,62 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 2rem;
-  padding: 0 1.5rem;
-  height: 56px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+  width: min(100% - 2rem, var(--max-width));
+  margin-inline: auto;
+  padding: 1.25rem 0;
 }
 
 .logo {
+  font-size: 0.92rem;
   font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .links {
   display: flex;
   gap: 0.25rem;
+  margin-left: auto;
+  background: rgb(255 253 249 / 68%);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.3rem;
+  backdrop-filter: blur(14px);
 }
 
 .links a {
-  padding: 0.375rem 0.75rem;
-  border-radius: var(--radius);
-  color: var(--text-muted);
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  color: var(--text);
   font-size: 0.875rem;
-  transition: color 0.15s, background 0.15s;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s;
 }
 
 .links a:hover {
-  color: var(--text);
-  background: var(--bg-elevated);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
 }
 
 .active {
-  color: var(--text) !important;
-  background: var(--bg-elevated);
+  background: var(--heading) !important;
+  color: #fff !important;
 }
 
 .main {
   flex: 1;
-  padding: 1.5rem;
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
+  padding: 1.5rem 0 3rem;
+  width: min(100% - 2rem, var(--max-width));
+  margin-inline: auto;
+}
+
+.footer {
+  width: min(100% - 2rem, var(--max-width));
+  margin-inline: auto;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--muted);
 }

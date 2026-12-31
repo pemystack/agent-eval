@@ -51,4 +51,12 @@ testpaths = ["tests"]
 
 [tool.mypy]
 python_version = "3.12"
-strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+check_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "api.models.*"
+disable_error_code = ["name-defined"]

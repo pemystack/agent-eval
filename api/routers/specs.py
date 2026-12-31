@@ -49,9 +49,9 @@ async def update_spec(
     if not spec:
         raise HTTPException(status_code=404, detail="Spec not found")
     update_data = payload.model_dump(exclude_unset=True)
-    if "agent_config" in update_data and update_data["agent_config"] is not None:
+    if "agent_config" in update_data and payload.agent_config is not None:
         update_data["agent_config"] = payload.agent_config.model_dump()
-    if "tasks" in update_data and update_data["tasks"] is not None:
+    if "tasks" in update_data and payload.tasks is not None:
         update_data["tasks"] = [t.model_dump() for t in payload.tasks]
     for key, value in update_data.items():
         setattr(spec, key, value)

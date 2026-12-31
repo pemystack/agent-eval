@@ -2,17 +2,150 @@ import { useEffect, useState } from "react";
 import { api, type Spec } from "../api";
 import styles from "./Specs.module.css";
 
+interface TaskForm {
+  input: string;
+  expected_output: string;
+  assertions: Array<{ type: string; expected: string }>;
+}
+
+const EMPTY_TASK: TaskForm = {
+  input: "",
+  expected_output: "",
+  assertions: [{ type: "contains", expected: "" }],
+};
+
+const ASSERTION_TYPES = [
+  "contains",
+  "equals",
+  "not_contains",
+  "tool_called",
+  "tool_not_called",
+  "json_match",
+];
+
 export function Specs() {
   const [specs, setSpecs] = useState<Spec[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [provider, setProvider] = useState("openai");
+  const [model, setModel] = useState("gpt-4o");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [systemPrompt, setSystemPrompt] = useState("");
+  const [temperature, setTemperature] = useState(0);
+  const [tasks, setTasks] = useState<TaskForm[]>([{ ...EMPTY_TASK }]);
 
   useEffect(() => {
     api.specs.list().then(setSpecs).finally(() => setLoading(false));
   }, []);
 
+  const resetForm = () => {
+    setName("");
+    setDescription("");
+    setProvider("openai");
+    setModel("gpt-4o");
+    setBaseUrl("");
+    setSystemPrompt("");
+    setTemperature(0);
+    setTasks([{ ...EMPTY_TASK, assertions: [{ type: "contains", expected: "" }] }]);
+    setShowForm(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const spec = await api.specs.create({
+        name,
+        description,
+        agent_config: {
+          provider,
+          model,
+          base_url: baseUrl || undefined,
+          system_prompt: systemPrompt || undefined,
+          temperature,
+        },
+        tasks: tasks.map((t) => ({
+          input: t.input,
+          expected_output: t.expected_output || undefined,
+          assertions: t.assertions.filter((a) => a.expected),
+        })),
+      });
+      setSpecs((prev) => [spec, ...prev]);
+      resetForm();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleRun = async (specId: string) => {
     await api.runs.create(specId);
-    alert("Run started. Check the Runs page for progress.");
+    window.location.href = "/runs";
+  };
+
+  const handleDelete = async (specId: string) => {
+    await api.specs.delete(specId);
+    setSpecs((prev) => prev.filter((s) => s.id !== specId));
+  };
+
+  const addTask = () => {
+    setTasks((prev) => [
+      ...prev,
+      { ...EMPTY_TASK, assertions: [{ type: "contains", expected: "" }] },
+    ]);
+  };
+
+  const removeTask = (index: number) => {
+    setTasks((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const updateTask = (index: number, field: keyof TaskForm, value: string) => {
+    setTasks((prev) =>
+      prev.map((t, i) => (i === index ? { ...t, [field]: value } : t))
+    );
+  };
+
+  const addAssertion = (taskIndex: number) => {
+    setTasks((prev) =>
+      prev.map((t, i) =>
+        i === taskIndex
+          ? { ...t, assertions: [...t.assertions, { type: "contains", expected: "" }] }
+          : t
+      )
+    );
+  };
+
+  const updateAssertion = (
+    taskIndex: number,
+    assertionIndex: number,
+    field: "type" | "expected",
+    value: string
+  ) => {
+    setTasks((prev) =>
+      prev.map((t, i) =>
+        i === taskIndex
+          ? {
+              ...t,
+              assertions: t.assertions.map((a, j) =>
+                j === assertionIndex ? { ...a, [field]: value } : a
+              ),
+            }
+          : t
+      )
+    );
+  };
+
+  const removeAssertion = (taskIndex: number, assertionIndex: number) => {
+    setTasks((prev) =>
+      prev.map((t, i) =>
+        i === taskIndex
+          ? { ...t, assertions: t.assertions.filter((_, j) => j !== assertionIndex) }
+          : t
+      )
+    );
   };
 
   if (loading) return <p>Loading...</p>;
@@ -21,31 +154,219 @@ export function Specs() {
     <div>
       <div className={styles.header}>
         <h1>Eval Specs</h1>
+        <button
+          className={styles.createBtn}
+          onClick={() => setShowForm(!showForm)}
+        >
+          {showForm ? "Cancel" : "New Spec"}
+        </button>
       </div>
 
-      {specs.length === 0 ? (
-        <div className={styles.empty}>
-          <p>No eval specs yet.</p>
-          <p>Use the API to create one:</p>
-          <pre className={styles.code}>{`curl -X POST http://localhost:8000/api/specs \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "name": "My first eval",
-    "agent_config": {
-      "provider": "openai",
-      "model": "gpt-4o",
-      "system_prompt": "You are a helpful assistant."
-    },
-    "tasks": [
-      {
-        "input": "What is 2 + 2?",
-        "expected_output": "4",
-        "assertions": [
-          {"type": "contains", "expected": "4"}
-        ]
-      }
-    ]
-  }'`}</pre>
+      {showForm && (
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <div className={styles.formSection}>
+            <h3>Spec Details</h3>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label}>
+                Name
+                <input
+                  className={styles.input}
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </label>
+              <label className={styles.label}>
+                Description
+                <input
+                  className={styles.input}
+                  type="text"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className={styles.formSection}>
+            <h3>Agent Configuration</h3>
+            <div className={styles.fieldRow}>
+              <label className={styles.label}>
+                Provider
+                <select
+                  className={styles.input}
+                  value={provider}
+                  onChange={(e) => setProvider(e.target.value)}
+                >
+                  <option value="openai">OpenAI</option>
+                  <option value="anthropic">Anthropic</option>
+                  <option value="custom">Custom endpoint</option>
+                </select>
+              </label>
+              <label className={styles.label}>
+                Model
+                <input
+                  className={styles.input}
+                  type="text"
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                />
+              </label>
+              <label className={styles.label}>
+                Temperature
+                <input
+                  className={styles.input}
+                  type="number"
+                  min="0"
+                  max="2"
+                  step="0.1"
+                  value={temperature}
+                  onChange={(e) => setTemperature(Number(e.target.value))}
+                />
+              </label>
+            </div>
+            {provider === "custom" && (
+              <label className={styles.label}>
+                Base URL
+                <input
+                  className={styles.input}
+                  type="url"
+                  value={baseUrl}
+                  onChange={(e) => setBaseUrl(e.target.value)}
+                  placeholder="https://your-endpoint.com/v1"
+                />
+              </label>
+            )}
+            <label className={styles.label}>
+              System Prompt
+              <textarea
+                className={styles.textarea}
+                value={systemPrompt}
+                onChange={(e) => setSystemPrompt(e.target.value)}
+                rows={3}
+              />
+            </label>
+          </div>
+
+          <div className={styles.formSection}>
+            <div className={styles.sectionHeader}>
+              <h3>Tasks</h3>
+              <button
+                type="button"
+                className={styles.addBtn}
+                onClick={addTask}
+              >
+                + Add Task
+              </button>
+            </div>
+
+            {tasks.map((task, ti) => (
+              <div key={ti} className={styles.taskCard}>
+                <div className={styles.taskHeader}>
+                  <span className={styles.taskLabel}>Task {ti + 1}</span>
+                  {tasks.length > 1 && (
+                    <button
+                      type="button"
+                      className={styles.removeBtn}
+                      onClick={() => removeTask(ti)}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <label className={styles.label}>
+                  Input
+                  <textarea
+                    className={styles.textarea}
+                    value={task.input}
+                    onChange={(e) => updateTask(ti, "input", e.target.value)}
+                    rows={2}
+                    required
+                  />
+                </label>
+                <label className={styles.label}>
+                  Expected Output
+                  <input
+                    className={styles.input}
+                    type="text"
+                    value={task.expected_output}
+                    onChange={(e) =>
+                      updateTask(ti, "expected_output", e.target.value)
+                    }
+                  />
+                </label>
+
+                <div className={styles.assertionsBlock}>
+                  <div className={styles.assertionsHeader}>
+                    <span className={styles.assertionsLabel}>Assertions</span>
+                    <button
+                      type="button"
+                      className={styles.addBtn}
+                      onClick={() => addAssertion(ti)}
+                    >
+                      + Add
+                    </button>
+                  </div>
+                  {task.assertions.map((a, ai) => (
+                    <div key={ai} className={styles.assertionRow}>
+                      <select
+                        className={styles.input}
+                        value={a.type}
+                        onChange={(e) =>
+                          updateAssertion(ti, ai, "type", e.target.value)
+                        }
+                      >
+                        {ASSERTION_TYPES.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        className={styles.input}
+                        type="text"
+                        value={a.expected}
+                        onChange={(e) =>
+                          updateAssertion(ti, ai, "expected", e.target.value)
+                        }
+                        placeholder="Expected value"
+                      />
+                      {task.assertions.length > 1 && (
+                        <button
+                          type="button"
+                          className={styles.removeBtn}
+                          onClick={() => removeAssertion(ti, ai)}
+                        >
+                          x
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="submit"
+            className={styles.submitBtn}
+            disabled={submitting || !name || tasks.every((t) => !t.input)}
+          >
+            {submitting ? "Creating..." : "Create Spec"}
+          </button>
+        </form>
+      )}
+
+      {specs.length === 0 && !showForm ? (
+        <div className={styles.emptyState}>
+          <p className={styles.emptyTitle}>No eval specs yet</p>
+          <p className={styles.emptyDesc}>
+            Create your first evaluation spec to define what to test against an AI agent.
+          </p>
+          <button className={styles.createBtn} onClick={() => setShowForm(true)}>
+            Create your first spec
+          </button>
         </div>
       ) : (
         <div className={styles.grid}>
@@ -67,8 +388,17 @@ export function Specs() {
                 <span>{new Date(spec.created_at).toLocaleDateString()}</span>
               </div>
               <div className={styles.actions}>
-                <button className={styles.runBtn} onClick={() => handleRun(spec.id)}>
+                <button
+                  className={styles.runBtn}
+                  onClick={() => handleRun(spec.id)}
+                >
                   Run Eval
+                </button>
+                <button
+                  className={styles.deleteBtn}
+                  onClick={() => handleDelete(spec.id)}
+                >
+                  Delete
                 </button>
               </div>
             </div>
