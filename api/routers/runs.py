@@ -54,3 +54,12 @@ async def get_run(run_id: UUID, db: AsyncSession = Depends(get_db)):
     if not run:
         raise HTTPException(status_code=404, detail="Run not found")
     return run
+
+
+@router.delete("/{run_id}", status_code=204)
+async def delete_run(run_id: UUID, db: AsyncSession = Depends(get_db)):
+    run = await db.get(EvalRun, run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Run not found")
+    await db.delete(run)
+    await db.commit()

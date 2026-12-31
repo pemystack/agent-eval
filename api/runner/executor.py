@@ -88,7 +88,7 @@ async def _execute_task_anthropic(
 
     trace: dict = {
         "provider": "anthropic",
-        "model": config.get("model", "claude-sonnet-4-20250514"),
+        "model": config.get("model", "claude-sonnet-4-6"),
         "messages": messages,
         "system": system_prompt[:200] if system_prompt else None,
         "temperature": config.get("temperature", 0.0),
@@ -97,7 +97,7 @@ async def _execute_task_anthropic(
     start = time.monotonic()
     try:
         create_kwargs: dict = {
-            "model": config.get("model", "claude-sonnet-4-20250514"),
+            "model": config.get("model", "claude-sonnet-4-6"),
             "max_tokens": config.get("max_tokens", 2048),
             "messages": messages,
         }
@@ -125,7 +125,7 @@ async def _execute_task_anthropic(
             "total": response.usage.input_tokens + response.usage.output_tokens,
         }
 
-        model_name = config.get("model", "claude-sonnet-4-20250514")
+        model_name = config.get("model", "claude-sonnet-4-6")
         cost = estimate_cost(str(model_name), tokens)
 
         trace["response"] = {

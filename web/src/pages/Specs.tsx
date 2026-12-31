@@ -31,6 +31,16 @@ const ASSERTION_TYPES = [
   "llm_judge",
 ];
 
+const PROVIDER_MODELS: Record<string, string[]> = {
+  openai: ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "o1", "o1-mini"],
+  anthropic: [
+    "claude-sonnet-4-6",
+    "claude-opus-4-6",
+    "claude-haiku-4-5",
+  ],
+  custom: [],
+};
+
 export function Specs() {
   const [specs, setSpecs] = useState<Spec[]>([]);
   const [loading, setLoading] = useState(true);
@@ -205,7 +215,16 @@ export function Specs() {
                 <select
                   className={styles.input}
                   value={provider}
-                  onChange={(e) => setProvider(e.target.value)}
+                  onChange={(e) => {
+                    const p = e.target.value;
+                    setProvider(p);
+                    const models = PROVIDER_MODELS[p];
+                    if (models && models.length > 0) {
+                      setModel(models[0] ?? "");
+                    } else {
+                      setModel("");
+                    }
+                  }}
                 >
                   <option value="openai">OpenAI</option>
                   <option value="anthropic">Anthropic</option>
@@ -214,12 +233,27 @@ export function Specs() {
               </label>
               <label className={styles.label}>
                 Model
-                <input
-                  className={styles.input}
-                  type="text"
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                />
+                {PROVIDER_MODELS[provider]?.length ? (
+                  <select
+                    className={styles.input}
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                  >
+                    {PROVIDER_MODELS[provider]?.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    className={styles.input}
+                    type="text"
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    placeholder="model-name"
+                  />
+                )}
               </label>
               <label className={styles.label}>
                 Temperature

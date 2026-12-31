@@ -119,6 +119,8 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ spec_id: specId }),
       }),
+    delete: (id: string) =>
+      request<void>(`/runs/${id}`, { method: "DELETE" }),
   },
   results: {
     list: (runId: string) => request<Result[]>(`/results?run_id=${runId}`),
