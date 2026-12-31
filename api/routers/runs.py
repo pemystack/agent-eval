@@ -1,7 +1,7 @@
 import asyncio
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,7 +17,6 @@ router = APIRouter(prefix="/runs", tags=["runs"])
 @router.post("", response_model=RunResponse, status_code=201)
 async def create_run(
     payload: RunCreate,
-    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
     spec = await db.get(EvalSpec, payload.spec_id)
@@ -33,12 +32,8 @@ async def create_run(
     await db.commit()
     await db.refresh(run)
 
-    background_tasks.add_task(asyncio.to_thread, _run_eval, str(run.id))
+    asyncio.create_task(execute_run(str(run.id)))
     return run
-
-
-def _run_eval(run_id: str) -> None:
-    asyncio.run(execute_run(run_id))
 
 
 @router.get("", response_model=list[RunResponse])

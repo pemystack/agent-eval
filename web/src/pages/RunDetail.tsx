@@ -104,6 +104,14 @@ export function RunDetail() {
         </div>
         <div className={styles.summaryCard}>
           <span className={styles.summaryValue}>
+            {run.summary.total_cost != null && run.summary.total_cost > 0
+              ? `$${run.summary.total_cost.toFixed(4)}`
+              : "—"}
+          </span>
+          <span className={styles.summaryLabel}>Est. Cost</span>
+        </div>
+        <div className={styles.summaryCard}>
+          <span className={styles.summaryValue}>
             {(run.model_config_snapshot as Record<string, unknown>).model as string}
           </span>
           <span className={styles.summaryLabel}>Model</span>

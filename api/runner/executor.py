@@ -11,6 +11,7 @@ from api.database import async_session
 from api.models.eval_result import EvalResult
 from api.models.eval_run import EvalRun
 from api.runner.evaluator import evaluate_assertions_async
+from api.runner.pricing import estimate_cost
 
 
 async def execute_run(run_id: str) -> None:
@@ -124,12 +125,16 @@ async def _execute_task_anthropic(
             "total": response.usage.input_tokens + response.usage.output_tokens,
         }
 
+        model_name = config.get("model", "claude-sonnet-4-20250514")
+        cost = estimate_cost(str(model_name), tokens)
+
         trace["response"] = {
             "content": actual_output[:500],
             "tool_calls": tool_calls,
             "stop_reason": response.stop_reason,
             "tokens": tokens,
             "latency_ms": latency_ms,
+            "cost": cost,
         }
 
         assertions_result = await evaluate_assertions_async(
@@ -155,6 +160,7 @@ async def _execute_task_anthropic(
             passed=passed,
             latency_ms=latency_ms,
             tokens_used=tokens,
+            cost=cost,
             tool_calls=tool_calls,
             assertions=assertions_result,
             trace=trace,
@@ -232,12 +238,16 @@ async def _execute_task_openai(
                 "total": usage.total_tokens,
             }
 
+        model_name = config.get("model", "gpt-4o")
+        cost = estimate_cost(str(model_name), tokens)
+
         trace["response"] = {
             "content": actual_output[:500],
             "tool_calls": tool_calls,
             "finish_reason": choice.finish_reason,
             "tokens": tokens,
             "latency_ms": latency_ms,
+            "cost": cost,
         }
 
         assertions_result = await evaluate_assertions_async(
@@ -264,6 +274,7 @@ async def _execute_task_openai(
             passed=passed,
             latency_ms=latency_ms,
             tokens_used=tokens,
+            cost=cost,
             tool_calls=tool_calls,
             assertions=assertions_result,
             trace=trace,
