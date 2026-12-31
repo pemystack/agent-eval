@@ -5,9 +5,7 @@ from pydantic import BaseModel, Field
 
 
 class TaskAssertion(BaseModel):
-    type: str = Field(
-        description="contains, equals, tool_called, json_match"
-    )
+    type: str = Field(description="contains, equals, tool_called, json_match")
     expected: str | dict | list
     weight: float = 1.0
 

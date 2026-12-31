@@ -19,9 +19,7 @@ class EvalRun(Base):
         ForeignKey("eval_specs.id", ondelete="CASCADE"),
     )
     status: Mapped[str] = mapped_column(String(20), default="pending")
-    model_config_snapshot: Mapped[dict] = mapped_column(
-        JSONB, default=dict
-    )
+    model_config_snapshot: Mapped[dict] = mapped_column(JSONB, default=dict)
     summary: Mapped[dict] = mapped_column(JSONB, default=dict)
     started_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

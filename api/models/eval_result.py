@@ -19,18 +19,12 @@ class EvalResult(Base):
     )
     task_index: Mapped[int] = mapped_column(Integer)
     input: Mapped[str] = mapped_column(Text)
-    expected_output: Mapped[str | None] = mapped_column(
-        Text, nullable=True
-    )
-    actual_output: Mapped[str | None] = mapped_column(
-        Text, nullable=True
-    )
+    expected_output: Mapped[str | None] = mapped_column(Text, nullable=True)
+    actual_output: Mapped[str | None] = mapped_column(Text, nullable=True)
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
     passed: Mapped[bool | None] = mapped_column(nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
-    latency_ms: Mapped[int | None] = mapped_column(
-        Integer, nullable=True
-    )
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     tokens_used: Mapped[dict] = mapped_column(JSONB, default=dict)
     cost: Mapped[float | None] = mapped_column(Float, nullable=True)
     tool_calls: Mapped[list] = mapped_column(JSONB, default=list)

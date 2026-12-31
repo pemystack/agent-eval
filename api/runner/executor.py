@@ -117,9 +117,7 @@ async def _execute_task(
             tool_calls,
         )
         passed = (
-            all(a["passed"] for a in assertions_result)
-            if assertions_result
-            else None
+            all(a["passed"] for a in assertions_result) if assertions_result else None
         )
         score = (
             sum(a["score"] for a in assertions_result) / len(assertions_result)
