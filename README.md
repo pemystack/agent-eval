@@ -181,6 +181,12 @@ agent-eval/
 └── pyproject.toml
 ```
 
+## Security considerations
+
+- **API keys** are stored in `.env` only, never committed to git or the database.
+- **Execution traces** include the system prompt used during evaluation. If you are testing a proprietary agent with a confidential system prompt, that prompt will be visible in the trace data to anyone with access to the same Agent Eval instance.
+- **No authentication** is included. All specs, runs and results are visible to anyone who can reach the API. Add authentication before exposing the instance beyond your local network.
+
 ## License
 
 MIT
