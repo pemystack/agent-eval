@@ -1,7 +1,6 @@
 import uuid
-from datetime import datetime
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, Text, func
+from sqlalchemy import Float, ForeignKey, Integer, Text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -11,19 +10,32 @@ from api.database import Base
 class EvalResult(Base):
     __tablename__ = "eval_results"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("eval_runs.id", ondelete="CASCADE"))
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("eval_runs.id", ondelete="CASCADE"),
+    )
     task_index: Mapped[int] = mapped_column(Integer)
     input: Mapped[str] = mapped_column(Text)
-    expected_output: Mapped[str | None] = mapped_column(Text, nullable=True)
-    actual_output: Mapped[str | None] = mapped_column(Text, nullable=True)
+    expected_output: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+    actual_output: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
     passed: Mapped[bool | None] = mapped_column(nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
-    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    latency_ms: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
     tokens_used: Mapped[dict] = mapped_column(JSONB, default=dict)
     cost: Mapped[float | None] = mapped_column(Float, nullable=True)
     tool_calls: Mapped[list] = mapped_column(JSONB, default=list)
     assertions: Mapped[list] = mapped_column(JSONB, default=list)
 
-    run: Mapped["EvalRun"] = relationship(back_populates="results")
+    run: Mapped["EvalRun"] = relationship(  # noqa: F821
+        back_populates="results"
+    )

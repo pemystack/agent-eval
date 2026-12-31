@@ -40,7 +40,11 @@ async def get_spec(spec_id: UUID, db: AsyncSession = Depends(get_db)):
 
 
 @router.patch("/{spec_id}", response_model=SpecResponse)
-async def update_spec(spec_id: UUID, payload: SpecUpdate, db: AsyncSession = Depends(get_db)):
+async def update_spec(
+    spec_id: UUID,
+    payload: SpecUpdate,
+    db: AsyncSession = Depends(get_db),
+):
     spec = await db.get(EvalSpec, spec_id)
     if not spec:
         raise HTTPException(status_code=404, detail="Spec not found")

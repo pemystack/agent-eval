@@ -1,11 +1,11 @@
-from contextlib import asynccontextmanager
 from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.database import engine, Base
-from api.routers import specs, runs, results
+from api.database import Base, engine
+from api.routers import results, runs, specs
 
 
 @asynccontextmanager

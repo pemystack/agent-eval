@@ -3,7 +3,6 @@ import uuid
 from datetime import UTC, datetime
 
 from openai import AsyncOpenAI
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import async_session
@@ -117,7 +116,11 @@ async def _execute_task(
             actual_output,
             tool_calls,
         )
-        passed = all(a["passed"] for a in assertions_result) if assertions_result else None
+        passed = (
+            all(a["passed"] for a in assertions_result)
+            if assertions_result
+            else None
+        )
         score = (
             sum(a["score"] for a in assertions_result) / len(assertions_result)
             if assertions_result
