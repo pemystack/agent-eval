@@ -45,18 +45,58 @@ Built-in adversarial scenario templates:
 | Layer | Technology |
 |-------|-----------|
 | API | Python 3.12, FastAPI, SQLAlchemy, Alembic |
-| Database | PostgreSQL 16 + pgvector |
+| Database | PostgreSQL 16 (Neon or local Docker) |
 | Frontend | TypeScript, React 18, Vite |
 | Infra | Docker Compose |
 | CI | GitHub Actions |
+
+## Prerequisites
+
+You need at least one LLM API key to run evaluations. The platform is model agnostic — it works with any provider that offers an API.
+
+| Provider | Env variable | How to get a key |
+|----------|-------------|-----------------|
+| Anthropic | `ANTHROPIC_API_KEY` | https://console.anthropic.com/settings/keys |
+| OpenAI | `OPENAI_API_KEY` | https://platform.openai.com/api-keys |
+| Custom | Set `base_url` in agent config | Any OpenAI-compatible endpoint (Ollama, vLLM, Groq, Together, LiteLLM) |
 
 ## Quick start
 
 ```bash
 cp .env.example .env
-# Add your API keys to .env
+```
 
+Add your API key(s) to `.env`:
+
+```env
+ANTHROPIC_API_KEY=sk-ant-...
+# or
+OPENAI_API_KEY=sk-...
+```
+
+**Option A: Local database (Docker)**
+
+```bash
 docker compose up --build
+```
+
+**Option B: Neon database (hosted)**
+
+Set `DATABASE_URL` in `.env` to your Neon connection string:
+
+```env
+DATABASE_URL=postgresql+asyncpg://user:pass@your-project.neon.tech/dbname?ssl=require
+```
+
+Then start the API and frontend separately:
+
+```bash
+# API
+cd api && python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]" && uvicorn api.main:app --reload
+
+# Frontend (new terminal)
+cd web && npm install && npm run dev
 ```
 
 - API: http://localhost:8000

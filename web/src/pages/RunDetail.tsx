@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api, type Run, type Result } from "../api";
 import { StatusBadge } from "../components/StatusBadge";
@@ -10,8 +10,9 @@ export function RunDetail() {
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedTask, setExpandedTask] = useState<number | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
+  const fetchData = useCallback(() => {
     if (!runId) return;
     Promise.all([api.runs.get(runId), api.results.list(runId)])
       .then(([r, res]) => {
@@ -20,6 +21,23 @@ export function RunDetail() {
       })
       .finally(() => setLoading(false));
   }, [runId]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  useEffect(() => {
+    const isActive = run?.status === "pending" || run?.status === "running";
+    if (isActive) {
+      intervalRef.current = setInterval(fetchData, 2000);
+    } else if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [run?.status, fetchData]);
 
   if (loading) return <p>Loading...</p>;
   if (!run) return <p>Run not found.</p>;

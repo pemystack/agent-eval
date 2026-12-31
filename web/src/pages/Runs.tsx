@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type Run } from "../api";
 import { StatusBadge } from "../components/StatusBadge";
@@ -7,10 +7,30 @@ import styles from "./Runs.module.css";
 export function Runs() {
   const [runs, setRuns] = useState<Run[]>([]);
   const [loading, setLoading] = useState(true);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
+  const fetchRuns = useCallback(() => {
     api.runs.list().then(setRuns).finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    fetchRuns();
+  }, [fetchRuns]);
+
+  useEffect(() => {
+    const hasRunning = runs.some(
+      (r) => r.status === "pending" || r.status === "running"
+    );
+    if (hasRunning) {
+      intervalRef.current = setInterval(fetchRuns, 2000);
+    } else if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [runs, fetchRuns]);
 
   if (loading) return <p>Loading...</p>;
 

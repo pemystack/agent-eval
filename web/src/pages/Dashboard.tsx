@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type Run, type Spec } from "../api";
 import { StatusBadge } from "../components/StatusBadge";
@@ -32,8 +32,9 @@ export function Dashboard() {
   const [specs, setSpecs] = useState<Spec[]>([]);
   const [runs, setRuns] = useState<Run[]>([]);
   const [loading, setLoading] = useState(true);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
+  const fetchData = useCallback(() => {
     Promise.all([api.specs.list(), api.runs.list()])
       .then(([s, r]) => {
         setSpecs(s);
@@ -41,6 +42,25 @@ export function Dashboard() {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  useEffect(() => {
+    const hasActive = runs.some(
+      (r) => r.status === "pending" || r.status === "running"
+    );
+    if (hasActive) {
+      intervalRef.current = setInterval(fetchData, 2000);
+    } else if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [runs, fetchData]);
 
   if (loading) return <p>Loading...</p>;
 
