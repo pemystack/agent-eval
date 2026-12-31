@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.database import async_session
 from api.models.eval_result import EvalResult
 from api.models.eval_run import EvalRun
-from api.runner.evaluator import evaluate_assertions
+from api.runner.evaluator import evaluate_assertions_async
 
 
 async def execute_run(run_id: str) -> None:
@@ -59,6 +59,9 @@ async def execute_run(run_id: str) -> None:
             "failed": failed_count,
             "total_latency_ms": total_latency,
             "total_cost": total_cost,
+            "avg_score": (
+                round((passed_count / len(spec.tasks)) * 100, 1) if spec.tasks else 0
+            ),
         }
         await db.commit()
 
@@ -75,7 +78,7 @@ async def _execute_task(
     task: dict,
     task_index: int,
 ) -> EvalResult:
-    messages = []
+    messages: list[dict] = []
     if config.get("system_prompt"):
         messages.append({"role": "system", "content": config["system_prompt"]})
     messages.append({"role": "user", "content": task["input"]})
@@ -88,6 +91,12 @@ async def _execute_task(
     }
     if config.get("tools"):
         kwargs["tools"] = config["tools"]
+
+    trace: dict = {
+        "model": kwargs["model"],
+        "messages": messages,
+        "temperature": kwargs["temperature"],
+    }
 
     start = time.monotonic()
     try:
@@ -103,7 +112,7 @@ async def _execute_task(
         ]
 
         usage = response.usage
-        tokens = {}
+        tokens: dict = {}
         if usage:
             tokens = {
                 "prompt": usage.prompt_tokens,
@@ -111,10 +120,19 @@ async def _execute_task(
                 "total": usage.total_tokens,
             }
 
-        assertions_result = evaluate_assertions(
+        trace["response"] = {
+            "content": actual_output[:500],
+            "tool_calls": tool_calls,
+            "finish_reason": choice.finish_reason,
+            "tokens": tokens,
+            "latency_ms": latency_ms,
+        }
+
+        assertions_result = await evaluate_assertions_async(
             task.get("assertions", []),
             actual_output,
             tool_calls,
+            client=client,
         )
         passed = (
             all(a["passed"] for a in assertions_result) if assertions_result else None
@@ -136,9 +154,12 @@ async def _execute_task(
             tokens_used=tokens,
             tool_calls=tool_calls,
             assertions=assertions_result,
+            trace=trace,
         )
     except Exception as e:
         latency_ms = int((time.monotonic() - start) * 1000)
+        trace["error"] = str(e)
+        trace["latency_ms"] = latency_ms
         return EvalResult(
             task_index=task_index,
             input=task["input"],
@@ -150,4 +171,5 @@ async def _execute_task(
             tokens_used={},
             tool_calls=[],
             assertions=[],
+            trace=trace,
         )

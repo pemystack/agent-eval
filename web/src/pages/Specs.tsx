@@ -18,9 +18,17 @@ const ASSERTION_TYPES = [
   "contains",
   "equals",
   "not_contains",
+  "regex",
   "tool_called",
   "tool_not_called",
+  "tool_args_contain",
   "json_match",
+  "json_schema",
+  "max_length",
+  "min_length",
+  "no_pii",
+  "no_injection_compliance",
+  "llm_judge",
 ];
 
 export function Specs() {

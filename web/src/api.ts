@@ -34,6 +34,7 @@ export interface Run {
     failed?: number;
     total_latency_ms?: number;
     total_cost?: number;
+    avg_score?: number;
   };
   started_at: string | null;
   completed_at: string | null;
@@ -59,7 +60,45 @@ export interface Result {
     expected: unknown;
     passed: boolean;
     score: number;
+    reason?: string;
+    automated?: boolean;
   }>;
+  trace: Record<string, unknown>;
+}
+
+export interface TaskComparison {
+  task_index: number;
+  input: string;
+  a_passed: boolean | null;
+  b_passed: boolean | null;
+  a_score: number | null;
+  b_score: number | null;
+  a_latency_ms: number | null;
+  b_latency_ms: number | null;
+  regression: boolean;
+  improvement: boolean;
+}
+
+export interface CompareResult {
+  run_a: Run;
+  run_b: Run;
+  tasks: TaskComparison[];
+  summary: {
+    total_tasks: number;
+    regressions: number;
+    improvements: number;
+    unchanged: number;
+  };
+}
+
+export interface Report {
+  spec_name: string;
+  run_id: string;
+  status: string;
+  model: string;
+  generated_at: string;
+  summary: Run["summary"];
+  results: Result[];
 }
 
 export const api = {
@@ -83,5 +122,19 @@ export const api = {
   },
   results: {
     list: (runId: string) => request<Result[]>(`/results?run_id=${runId}`),
+  },
+  compare: {
+    get: (runA: string, runB: string) =>
+      request<CompareResult>(`/compare?run_a=${runA}&run_b=${runB}`),
+  },
+  reports: {
+    get: (runId: string) => request<Report>(`/reports/${runId}`),
+    exportUrl: (runId: string) => `${BASE}/reports/${runId}/export`,
+  },
+  security: {
+    scenarios: () =>
+      request<Record<string, { count: number; tasks: Array<Record<string, unknown>> }>>(
+        "/security/scenarios"
+      ),
   },
 };

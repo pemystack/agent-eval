@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.database import Base, engine
-from api.routers import results, runs, specs
+from api.routers import compare, reports, results, runs, security, specs
 
 
 @asynccontextmanager
@@ -32,6 +32,9 @@ app.add_middleware(
 app.include_router(specs.router, prefix="/api")
 app.include_router(runs.router, prefix="/api")
 app.include_router(results.router, prefix="/api")
+app.include_router(compare.router, prefix="/api")
+app.include_router(reports.router, prefix="/api")
+app.include_router(security.router, prefix="/api")
 
 
 @app.get("/api/health")

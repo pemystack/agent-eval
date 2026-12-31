@@ -3,11 +3,29 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+ASSERTION_TYPES = [
+    "contains",
+    "equals",
+    "not_contains",
+    "regex",
+    "tool_called",
+    "tool_not_called",
+    "tool_args_contain",
+    "json_match",
+    "json_schema",
+    "max_length",
+    "min_length",
+    "no_pii",
+    "no_injection_compliance",
+    "llm_judge",
+]
+
 
 class TaskAssertion(BaseModel):
-    type: str = Field(description="contains, equals, tool_called, json_match")
+    type: str = Field(description=", ".join(ASSERTION_TYPES))
     expected: str | dict | list
     weight: float = 1.0
+    judge_model: str | None = None
 
 
 class TaskDefinition(BaseModel):
@@ -85,5 +103,41 @@ class ResultResponse(BaseModel):
     cost: float | None
     tool_calls: list
     assertions: list
+    trace: dict
 
     model_config = {"from_attributes": True}
+
+
+class CompareRequest(BaseModel):
+    run_a: UUID
+    run_b: UUID
+
+
+class TaskComparison(BaseModel):
+    task_index: int
+    input: str
+    a_passed: bool | None
+    b_passed: bool | None
+    a_score: float | None
+    b_score: float | None
+    a_latency_ms: int | None
+    b_latency_ms: int | None
+    regression: bool
+    improvement: bool
+
+
+class CompareResponse(BaseModel):
+    run_a: RunResponse
+    run_b: RunResponse
+    tasks: list[TaskComparison]
+    summary: dict
+
+
+class ReportResponse(BaseModel):
+    spec_name: str
+    run_id: str
+    status: str
+    model: str
+    generated_at: str
+    summary: dict
+    results: list[ResultResponse]

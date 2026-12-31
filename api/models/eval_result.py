@@ -29,6 +29,7 @@ class EvalResult(Base):
     cost: Mapped[float | None] = mapped_column(Float, nullable=True)
     tool_calls: Mapped[list] = mapped_column(JSONB, default=list)
     assertions: Mapped[list] = mapped_column(JSONB, default=list)
+    trace: Mapped[dict] = mapped_column(JSONB, default=dict)
 
     run: Mapped["EvalRun"] = relationship(  # noqa: F821
         back_populates="results"
