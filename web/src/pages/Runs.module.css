@@ -1,0 +1,111 @@
+h1 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.run {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.runHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.875rem 1rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.runHeader:hover {
+  background: var(--bg-elevated);
+}
+
+.runInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.runMeta {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.passed {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.failed {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.results {
+  border-top: 1px solid var(--border);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.result {
+  border-radius: var(--radius);
+  padding: 0.875rem;
+  font-size: 0.875rem;
+}
+
+.resultPassed {
+  background: rgba(34, 197, 94, 0.05);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.resultFailed {
+  background: rgba(239, 68, 68, 0.05);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.resultHeader {
+  display: flex;
+  gap: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.resultBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.resultBody pre {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--bg);
+  padding: 0.5rem;
+  border-radius: 4px;
+  margin-top: 0.25rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.empty {
+  color: var(--text-muted);
+  padding: 2rem 0;
+}

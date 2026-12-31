@@ -1,0 +1,61 @@
+import asyncio
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from api.database import get_db
+from api.models.eval_run import EvalRun
+from api.models.eval_spec import EvalSpec
+from api.runner.executor import execute_run
+from api.schemas.eval import RunCreate, RunResponse
+
+router = APIRouter(prefix="/runs", tags=["runs"])
+
+
+@router.post("", response_model=RunResponse, status_code=201)
+async def create_run(
+    payload: RunCreate,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
+    spec = await db.get(EvalSpec, payload.spec_id)
+    if not spec:
+        raise HTTPException(status_code=404, detail="Spec not found")
+
+    run = EvalRun(
+        spec_id=spec.id,
+        status="pending",
+        model_config_snapshot=spec.agent_config,
+    )
+    db.add(run)
+    await db.commit()
+    await db.refresh(run)
+
+    background_tasks.add_task(asyncio.to_thread, _run_eval, str(run.id))
+    return run
+
+
+def _run_eval(run_id: str) -> None:
+    asyncio.run(execute_run(run_id))
+
+
+@router.get("", response_model=list[RunResponse])
+async def list_runs(
+    spec_id: UUID | None = None,
+    db: AsyncSession = Depends(get_db),
+):
+    query = select(EvalRun).order_by(EvalRun.created_at.desc())
+    if spec_id:
+        query = query.where(EvalRun.spec_id == spec_id)
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+@router.get("/{run_id}", response_model=RunResponse)
+async def get_run(run_id: UUID, db: AsyncSession = Depends(get_db)):
+    run = await db.get(EvalRun, run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Run not found")
+    return run
