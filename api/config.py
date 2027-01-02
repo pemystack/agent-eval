@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     cors_origins: str = "http://localhost:5173"
+    agent_eval_api_key: str = ""
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 

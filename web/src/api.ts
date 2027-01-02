@@ -1,10 +1,34 @@
 const BASE = import.meta.env.VITE_API_URL || "/api";
 
+export function getApiKey(): string {
+  return localStorage.getItem("agent-eval-api-key") || "";
+}
+
+export function setApiKey(key: string) {
+  localStorage.setItem("agent-eval-api-key", key);
+}
+
+export function clearApiKey() {
+  localStorage.removeItem("agent-eval-api-key");
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  const key = getApiKey();
+  if (key) {
+    headers["X-API-Key"] = key;
+  }
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
+    headers,
     ...init,
   });
+  if (res.status === 401) {
+    clearApiKey();
+    window.location.href = "/";
+    throw new Error("Unauthorized");
+  }
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`${res.status}: ${body}`);
@@ -99,6 +123,14 @@ export interface Report {
   generated_at: string;
   summary: Run["summary"];
   results: Result[];
+}
+
+export async function verifyApiKey(key: string): Promise<boolean> {
+  const res = await fetch(`${BASE}/auth/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-API-Key": key },
+  });
+  return res.ok;
 }
 
 export const api = {

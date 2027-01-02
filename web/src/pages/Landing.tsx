@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { getApiKey, setApiKey, verifyApiKey } from "../api";
 import styles from "./Landing.module.css";
 
 const WORKFLOW_STEPS = [
@@ -55,7 +57,37 @@ const SECURITY_CATEGORIES = [
   { name: "Unsafe output", description: "Malicious code generation requests" },
 ];
 
-export function Landing() {
+interface LandingProps {
+  onAuth?: () => void;
+}
+
+export function Landing({ onAuth }: LandingProps) {
+  const navigate = useNavigate();
+  const hasKey = !!getApiKey();
+  const [keyInput, setKeyInput] = useState("");
+  const [error, setError] = useState("");
+  const [verifying, setVerifying] = useState(false);
+
+  const handleSubmitKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setVerifying(true);
+    try {
+      const valid = await verifyApiKey(keyInput.trim());
+      if (valid) {
+        setApiKey(keyInput.trim());
+        onAuth?.();
+        navigate("/dashboard");
+      } else {
+        setError("Invalid API key");
+      }
+    } catch {
+      setError("Invalid API key");
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   return (
     <div className={styles.landing}>
       <section className={styles.hero}>
@@ -66,19 +98,40 @@ export function Landing() {
           model versions and generate assurance reports. Supports both automated
           evaluation and human review.
         </p>
-        <div className={styles.ctaRow}>
-          <Link to="/dashboard" className={styles.buttonPrimary}>
-            Open Dashboard
-          </Link>
-          <a
-            href="https://github.com/pemystack/agent-eval"
-            className={styles.buttonSecondary}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View Source
-          </a>
-        </div>
+        {hasKey ? (
+          <div className={styles.ctaRow}>
+            <Link to="/dashboard" className={styles.buttonPrimary}>
+              Open Dashboard
+            </Link>
+            <a
+              href="https://github.com/pemystack/agent-eval"
+              className={styles.buttonSecondary}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Source
+            </a>
+          </div>
+        ) : (
+          <form className={styles.keyForm} onSubmit={handleSubmitKey}>
+            <input
+              className={styles.keyInput}
+              type="password"
+              value={keyInput}
+              onChange={(e) => setKeyInput(e.target.value)}
+              placeholder="Enter API key to get started"
+              required
+            />
+            <button
+              type="submit"
+              className={styles.buttonPrimary}
+              disabled={verifying}
+            >
+              {verifying ? "Verifying..." : "Access"}
+            </button>
+            {error && <span className={styles.keyError}>{error}</span>}
+          </form>
+        )}
       </section>
 
       <section className={styles.section}>
