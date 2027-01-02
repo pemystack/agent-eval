@@ -100,8 +100,7 @@ async def webhook_eval(
             status_code=422,
             detail={
                 "message": (
-                    f"Pass rate {pass_rate:.1f}% below"
-                    f" threshold {payload.fail_below}%"
+                    f"Pass rate {pass_rate:.1f}% below threshold {payload.fail_below}%"
                 ),
                 **response.model_dump(),
             },

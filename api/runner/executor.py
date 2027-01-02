@@ -36,9 +36,7 @@ async def execute_run(run_id: str) -> None:
         provider = config.get("provider", "openai")
 
         exec_fn = (
-            _execute_task_anthropic
-            if provider == "anthropic"
-            else _execute_task_openai
+            _execute_task_anthropic if provider == "anthropic" else _execute_task_openai
         )
         results = await asyncio.gather(
             *(exec_fn(config, task, i) for i, task in enumerate(spec.tasks))
