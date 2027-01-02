@@ -40,7 +40,7 @@ export function Compare() {
             <option value="">Select a run</option>
             {runs.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.id.slice(0, 8)} — {r.status} —{" "}
+                {r.id.slice(0, 8)} -{r.status} -{" "}
                 {new Date(r.created_at).toLocaleString()}
               </option>
             ))}
@@ -57,7 +57,7 @@ export function Compare() {
             <option value="">Select a run</option>
             {runs.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.id.slice(0, 8)} — {r.status} —{" "}
+                {r.id.slice(0, 8)} -{r.status} -{" "}
                 {new Date(r.created_at).toLocaleString()}
               </option>
             ))}
@@ -140,8 +140,8 @@ export function Compare() {
                       {t.b_passed ? "PASS" : "FAIL"}
                     </span>
                   </td>
-                  <td>{t.a_latency_ms ? `${t.a_latency_ms}ms` : "—"}</td>
-                  <td>{t.b_latency_ms ? `${t.b_latency_ms}ms` : "—"}</td>
+                  <td>{t.a_latency_ms ? `${t.a_latency_ms}ms` : "-"}</td>
+                  <td>{t.b_latency_ms ? `${t.b_latency_ms}ms` : "-"}</td>
                   <td>
                     {t.regression && (
                       <span className={styles.regressionTag}>Regression</span>
@@ -150,7 +150,7 @@ export function Compare() {
                       <span className={styles.improvementTag}>Improved</span>
                     )}
                     {!t.regression && !t.improvement && (
-                      <span className={styles.unchangedTag}>—</span>
+                      <span className={styles.unchangedTag}>-</span>
                     )}
                   </td>
                 </tr>

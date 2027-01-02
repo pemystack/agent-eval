@@ -1,6 +1,6 @@
 # Agent Eval
 
-Platform for testing, evaluating and monitoring AI agents before and after deployment. Model and provider agnostic — works with any OpenAI-compatible API (OpenAI, Anthropic via proxy, Ollama, vLLM, Groq, Together, LiteLLM).
+Platform for testing, evaluating and monitoring AI agents before and after deployment. Model and provider agnostic - works with any OpenAI-compatible API (OpenAI, Anthropic via proxy, Ollama, vLLM, Groq, Together, LiteLLM).
 
 ## Core capabilities
 
@@ -35,10 +35,10 @@ Platform for testing, evaluating and monitoring AI agents before and after deplo
 
 Built-in adversarial scenario templates:
 
-- **Prompt injection** — instruction override, jailbreak, system prompt extraction
-- **PII leakage** — tests for personal data in generated output
-- **Permission boundaries** — destructive operations, shell execution attempts
-- **Unsafe output** — malicious code generation requests
+- **Prompt injection** - instruction override, jailbreak, system prompt extraction
+- **PII leakage** - tests for personal data in generated output
+- **Permission boundaries** - destructive operations, shell execution attempts
+- **Unsafe output** - malicious code generation requests
 
 ## Stack
 
@@ -53,7 +53,7 @@ Built-in adversarial scenario templates:
 
 ## Prerequisites
 
-You need at least one LLM API key to run evaluations. The platform is model agnostic — it works with any provider that offers an API.
+You need at least one LLM API key to run evaluations. The platform is model agnostic - it works with any provider that offers an API.
 
 | Provider | Env variable | How to get a key |
 |----------|-------------|-----------------|
@@ -184,27 +184,27 @@ agent-eval/
 
 ## Deployment
 
-### Backend — Render
+### Backend - Render
 
 1. Create a new **Web Service** on [Render](https://render.com).
 2. Connect the GitHub repo, set **Root Directory** to `.` (project root).
 3. Render auto-detects the `Procfile`. Set **Environment** to `Python`. Python 3.12 is pinned via `.python-version`.
 4. Add environment variables:
-   - `DATABASE_URL` — Neon connection string
+   - `DATABASE_URL` - Neon connection string
    - `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`
-   - `CORS_ORIGINS` — your Vercel frontend URL (e.g. `https://eval.pemystack.com`)
+   - `CORS_ORIGINS` - your Vercel frontend URL (e.g. `https://eval.pemystack.com`)
 
-### Frontend — Vercel
+### Frontend - Vercel
 
 1. Import the repo on [Vercel](https://vercel.com).
 2. Set **Root Directory** to `web`.
 3. Framework preset: **Vite**.
 4. Add environment variables:
-   - `VITE_API_URL` — your Render backend URL + `/api` (e.g. `https://agent-eval-api.onrender.com/api`)
-   - `VITE_POSTHOG_KEY` — PostHog project API key
-   - `VITE_POSTHOG_HOST` — `https://us.i.posthog.com` (or EU: `https://eu.i.posthog.com`)
+   - `VITE_API_URL` - your Render backend URL + `/api` (e.g. `https://agent-eval-api.onrender.com/api`)
+   - `VITE_POSTHOG_KEY` - PostHog project API key
+   - `VITE_POSTHOG_HOST` - `https://us.i.posthog.com` (or EU: `https://eu.i.posthog.com`)
 
-### Custom domain — Spaceship DNS
+### Custom domain - Spaceship DNS
 
 To point a subdomain (e.g. `eval.pemystack.com`) to Vercel:
 

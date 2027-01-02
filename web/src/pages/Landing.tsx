@@ -14,7 +14,7 @@ const WORKFLOW_STEPS = [
     number: "02",
     title: "Choose your model",
     description:
-      "Pick a provider and model at run time — OpenAI, Anthropic, or any custom endpoint. Override temperature and system prompt per run.",
+      "Pick a provider and model at run time. Works with OpenAI, Anthropic, or any custom endpoint. Override temperature and system prompt per run.",
   },
   {
     number: "03",
@@ -32,7 +32,7 @@ const WORKFLOW_STEPS = [
     number: "05",
     title: "Integrate with CI/CD",
     description:
-      "Use the webhook endpoint to trigger evals on every deploy. Set a pass rate threshold — fail the build if quality drops.",
+      "Use the webhook endpoint to trigger evals on every deploy. Set a pass rate threshold and fail the build if quality drops.",
   },
   {
     number: "06",

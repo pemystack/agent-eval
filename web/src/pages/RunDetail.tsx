@@ -123,7 +123,7 @@ export function RunDetail() {
           <span className={styles.summaryValue}>
             {run.summary.total_latency_ms
               ? `${(run.summary.total_latency_ms / 1000).toFixed(1)}s`
-              : "—"}
+              : "-"}
           </span>
           <span className={styles.summaryLabel}>Total Time</span>
         </div>
@@ -131,7 +131,7 @@ export function RunDetail() {
           <span className={styles.summaryValue}>
             {run.summary.total_cost != null && run.summary.total_cost > 0
               ? `$${run.summary.total_cost.toFixed(4)}`
-              : "—"}
+              : "-"}
           </span>
           <span className={styles.summaryLabel}>Est. Cost</span>
         </div>
@@ -296,12 +296,12 @@ export function RunDetail() {
                   Object.keys(result.tokens_used).length > 0 && (
                     <div className={styles.tokenBar}>
                       <span>
-                        Prompt: {result.tokens_used.prompt ?? "—"}
+                        Prompt: {result.tokens_used.prompt ?? "-"}
                       </span>
                       <span>
-                        Completion: {result.tokens_used.completion ?? "—"}
+                        Completion: {result.tokens_used.completion ?? "-"}
                       </span>
-                      <span>Total: {result.tokens_used.total ?? "—"}</span>
+                      <span>Total: {result.tokens_used.total ?? "-"}</span>
                     </div>
                   )}
               </div>
