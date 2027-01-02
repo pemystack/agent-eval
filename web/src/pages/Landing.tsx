@@ -61,12 +61,40 @@ interface LandingProps {
   onAuth?: () => void;
 }
 
+const BASE = import.meta.env.VITE_API_URL || "/api";
+
 export function Landing({ onAuth }: LandingProps) {
   const navigate = useNavigate();
   const hasKey = !!getApiKey();
   const [keyInput, setKeyInput] = useState("");
   const [error, setError] = useState("");
   const [verifying, setVerifying] = useState(false);
+
+  const [showAccessForm, setShowAccessForm] = useState(false);
+  const [accessName, setAccessName] = useState("");
+  const [accessEmail, setAccessEmail] = useState("");
+  const [accessUseCase, setAccessUseCase] = useState("");
+  const [accessSubmitting, setAccessSubmitting] = useState(false);
+  const [accessSent, setAccessSent] = useState(false);
+
+  const handleAccessRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAccessSubmitting(true);
+    try {
+      await fetch(`${BASE}/access/request`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: accessName.trim(),
+          email: accessEmail.trim(),
+          use_case: accessUseCase.trim(),
+        }),
+      });
+      setAccessSent(true);
+    } finally {
+      setAccessSubmitting(false);
+    }
+  };
 
   const handleSubmitKey = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,9 +154,13 @@ export function Landing({ onAuth }: LandingProps) {
             </form>
             <p className={styles.requestAccess}>
               Don't have an access key?{" "}
-              <a href="mailto:kennedy@pemystack.com?subject=Agent%20Eval%20Access%20Request&body=Hi%20Kennedy%2C%0A%0AI'd%20like%20to%20request%20access%20to%20Agent%20Eval.%0A%0AName%3A%20%0AUse%20case%3A%20">
+              <button
+                type="button"
+                className={styles.requestLink}
+                onClick={() => setShowAccessForm(true)}
+              >
                 Request access
-              </a>
+              </button>
             </p>
           </>
         )}
@@ -179,6 +211,83 @@ export function Landing({ onAuth }: LandingProps) {
         </div>
       </section>
 
+      {showAccessForm && (
+        <div className={styles.overlay} onClick={() => setShowAccessForm(false)}>
+          <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+            {accessSent ? (
+              <>
+                <h3>Request sent</h3>
+                <p className={styles.dialogText}>
+                  We'll review your request and get back to you shortly.
+                </p>
+                <div className={styles.dialogActions}>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => {
+                      setShowAccessForm(false);
+                      setAccessSent(false);
+                      setAccessName("");
+                      setAccessEmail("");
+                      setAccessUseCase("");
+                    }}
+                  >
+                    Done
+                  </button>
+                </div>
+              </>
+            ) : (
+              <form onSubmit={handleAccessRequest}>
+                <h3>Request access</h3>
+                <label className={styles.dialogLabel}>
+                  Name
+                  <input
+                    className={styles.dialogInput}
+                    type="text"
+                    value={accessName}
+                    onChange={(e) => setAccessName(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className={styles.dialogLabel}>
+                  Email
+                  <input
+                    className={styles.dialogInput}
+                    type="email"
+                    value={accessEmail}
+                    onChange={(e) => setAccessEmail(e.target.value)}
+                    required
+                  />
+                </label>
+                <label className={styles.dialogLabel}>
+                  What will you use Agent Eval for?
+                  <textarea
+                    className={styles.dialogTextarea}
+                    value={accessUseCase}
+                    onChange={(e) => setAccessUseCase(e.target.value)}
+                    rows={3}
+                  />
+                </label>
+                <div className={styles.dialogActions}>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setShowAccessForm(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={accessSubmitting}
+                  >
+                    {accessSubmitting ? "Sending..." : "Submit"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

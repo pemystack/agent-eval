@@ -111,9 +111,88 @@
   color: var(--muted);
 }
 
-.requestAccess a {
+.requestLink {
   color: var(--accent);
   font-weight: 600;
+  background: none;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.requestLink:hover {
+  color: var(--accent-dark);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 40%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.dialog {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 20%);
+  padding: 1.5rem;
+  width: min(440px, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dialog h3 {
+  font-size: 1.1rem;
+  color: var(--heading);
+  margin: 0;
+}
+
+.dialogText {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.dialogLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dialogInput,
+.dialogTextarea {
+  font-family: inherit;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface-strong);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.dialogInput:focus,
+.dialogTextarea:focus {
+  border-color: var(--accent);
+}
+
+.dialogTextarea {
+  resize: vertical;
+  min-height: 2.5rem;
+}
+
+.dialogActions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
 }
 
 .section {

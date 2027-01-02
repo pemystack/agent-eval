@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     api_port: int = 8000
     cors_origins: str = "http://localhost:5173"
     agent_eval_api_key: str = ""
+    resend_api_key: str = ""
+    contact_email: str = "kennedy@pemystack.com"
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 

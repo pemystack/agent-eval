@@ -19,6 +19,7 @@ dependencies = [
     "opentelemetry-api>=1.29.0",
     "opentelemetry-sdk>=1.29.0",
     "opentelemetry-instrumentation-fastapi>=0.50b0",
+    "resend>=2.50.0",
 ]
 
 [project.optional-dependencies]

@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from api.config import settings
@@ -27,7 +28,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-OPEN_PATHS = {"/api/health", "/api/auth/verify", "/docs", "/openapi.json"}
+OPEN_PATHS = {
+    "/api/health",
+    "/api/auth/verify",
+    "/api/access/request",
+    "/docs",
+    "/openapi.json",
+}
 
 
 class ApiKeyMiddleware(BaseHTTPMiddleware):
@@ -128,3 +135,36 @@ async def verify_api_key(request: Request):
     if key == settings.agent_eval_api_key:
         return {"valid": True}
     return JSONResponse(status_code=401, content={"valid": False})
+
+
+class AccessRequest(BaseModel):
+    name: str
+    email: str
+    use_case: str = ""
+
+
+@app.post("/api/access/request")
+async def request_access(payload: AccessRequest):
+    if not settings.resend_api_key:
+        return {"sent": False, "reason": "Email not configured"}
+
+    import resend
+
+    resend.api_key = settings.resend_api_key
+
+    resend.Emails.send(
+        {
+            "from": "Agent Eval <noreply@pemystack.com>",
+            "to": [settings.contact_email],
+            "reply_to": payload.email,
+            "subject": f"Agent Eval Access Request - {payload.name}",
+            "html": (
+                f"<h2>Access Request</h2>"
+                f"<p><strong>Name:</strong> {payload.name}</p>"
+                f"<p><strong>Email:</strong> {payload.email}</p>"
+                f"<p><strong>Use case:</strong> "
+                f"{payload.use_case or 'Not specified'}</p>"
+            ),
+        }
+    )
+    return {"sent": True}
