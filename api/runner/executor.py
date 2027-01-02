@@ -49,6 +49,7 @@ async def execute_run(run_id: str) -> None:
 
         for result in results:
             result.run_id = run.id
+            result.tenant_id = run.tenant_id
             db.add(result)
 
             if result.passed:

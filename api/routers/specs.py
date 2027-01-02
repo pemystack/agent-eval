@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.auth import get_current_tenant
 from api.database import get_db
 from api.models.eval_spec import EvalSpec
 from api.schemas.eval import SpecCreate, SpecResponse, SpecUpdate
@@ -12,8 +13,13 @@ router = APIRouter(prefix="/specs", tags=["specs"])
 
 
 @router.post("", response_model=SpecResponse, status_code=201)
-async def create_spec(payload: SpecCreate, db: AsyncSession = Depends(get_db)):
+async def create_spec(
+    payload: SpecCreate,
+    tenant_id: UUID = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+):
     spec = EvalSpec(
+        tenant_id=tenant_id,
         name=payload.name,
         description=payload.description,
         agent_config=payload.agent_config.model_dump(),
@@ -26,15 +32,26 @@ async def create_spec(payload: SpecCreate, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("", response_model=list[SpecResponse])
-async def list_specs(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(EvalSpec).order_by(EvalSpec.created_at.desc()))
+async def list_specs(
+    tenant_id: UUID = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(EvalSpec)
+        .where(EvalSpec.tenant_id == tenant_id)
+        .order_by(EvalSpec.created_at.desc())
+    )
     return result.scalars().all()
 
 
 @router.get("/{spec_id}", response_model=SpecResponse)
-async def get_spec(spec_id: UUID, db: AsyncSession = Depends(get_db)):
+async def get_spec(
+    spec_id: UUID,
+    tenant_id: UUID = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+):
     spec = await db.get(EvalSpec, spec_id)
-    if not spec:
+    if not spec or spec.tenant_id != tenant_id:
         raise HTTPException(status_code=404, detail="Spec not found")
     return spec
 
@@ -43,10 +60,11 @@ async def get_spec(spec_id: UUID, db: AsyncSession = Depends(get_db)):
 async def update_spec(
     spec_id: UUID,
     payload: SpecUpdate,
+    tenant_id: UUID = Depends(get_current_tenant),
     db: AsyncSession = Depends(get_db),
 ):
     spec = await db.get(EvalSpec, spec_id)
-    if not spec:
+    if not spec or spec.tenant_id != tenant_id:
         raise HTTPException(status_code=404, detail="Spec not found")
     update_data = payload.model_dump(exclude_unset=True)
     if "agent_config" in update_data and payload.agent_config is not None:
@@ -61,9 +79,13 @@ async def update_spec(
 
 
 @router.delete("/{spec_id}", status_code=204)
-async def delete_spec(spec_id: UUID, db: AsyncSession = Depends(get_db)):
+async def delete_spec(
+    spec_id: UUID,
+    tenant_id: UUID = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+):
     spec = await db.get(EvalSpec, spec_id)
-    if not spec:
+    if not spec or spec.tenant_id != tenant_id:
         raise HTTPException(status_code=404, detail="Spec not found")
     await db.delete(spec)
     await db.commit()

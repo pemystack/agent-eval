@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.auth import get_current_tenant
 from api.database import get_db
 from api.models.eval_run import EvalRun
 from api.models.eval_spec import EvalSpec
@@ -37,10 +38,11 @@ class WebhookEvalResponse(BaseModel):
 @router.post("/eval", response_model=WebhookEvalResponse)
 async def webhook_eval(
     payload: WebhookEvalRequest,
+    tenant_id: UUID = Depends(get_current_tenant),
     db: AsyncSession = Depends(get_db),
 ):
     spec = await db.get(EvalSpec, payload.spec_id)
-    if not spec:
+    if not spec or spec.tenant_id != tenant_id:
         raise HTTPException(status_code=404, detail="Spec not found")
 
     config_snapshot = dict(spec.agent_config)
@@ -54,6 +56,7 @@ async def webhook_eval(
         config_snapshot["system_prompt"] = payload.system_prompt
 
     run = EvalRun(
+        tenant_id=tenant_id,
         spec_id=spec.id,
         status="pending",
         model_config_snapshot=config_snapshot,

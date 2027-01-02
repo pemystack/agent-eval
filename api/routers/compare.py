@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.auth import get_current_tenant
 from api.database import get_db
 from api.models.eval_result import EvalResult
 from api.models.eval_run import EvalRun
@@ -20,11 +21,12 @@ router = APIRouter(prefix="/compare", tags=["compare"])
 async def compare_runs(
     run_a: UUID,
     run_b: UUID,
+    tenant_id: UUID = Depends(get_current_tenant),
     db: AsyncSession = Depends(get_db),
 ):
     a = await db.get(EvalRun, run_a)
     b = await db.get(EvalRun, run_b)
-    if not a or not b:
+    if not a or not b or a.tenant_id != tenant_id or b.tenant_id != tenant_id:
         raise HTTPException(status_code=404, detail="One or both runs not found")
 
     results_a = (

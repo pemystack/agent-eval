@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.auth import get_current_tenant
 from api.database import get_db
 from api.models.eval_result import EvalResult
 from api.models.eval_run import EvalRun
@@ -18,10 +19,11 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 @router.get("/{run_id}", response_model=ReportResponse)
 async def generate_report(
     run_id: UUID,
+    tenant_id: UUID = Depends(get_current_tenant),
     db: AsyncSession = Depends(get_db),
 ):
     run = await db.get(EvalRun, run_id)
-    if not run:
+    if not run or run.tenant_id != tenant_id:
         raise HTTPException(status_code=404, detail="Run not found")
 
     spec = await db.get(EvalSpec, run.spec_id)
@@ -56,10 +58,11 @@ async def generate_report(
 @router.get("/{run_id}/export")
 async def export_report(
     run_id: UUID,
+    tenant_id: UUID = Depends(get_current_tenant),
     db: AsyncSession = Depends(get_db),
 ):
     run = await db.get(EvalRun, run_id)
-    if not run:
+    if not run or run.tenant_id != tenant_id:
         raise HTTPException(status_code=404, detail="Run not found")
 
     spec = await db.get(EvalSpec, run.spec_id)
