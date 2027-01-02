@@ -45,9 +45,10 @@ Built-in adversarial scenario templates:
 | Layer | Technology |
 |-------|-----------|
 | API | Python 3.12, FastAPI, SQLAlchemy, Alembic |
-| Database | PostgreSQL 16 (Neon or local Docker) |
+| Database | PostgreSQL 16 (Neon) |
 | Frontend | TypeScript, React 18, Vite |
-| Infra | Docker Compose |
+| Hosting | Vercel (frontend), Render (API) |
+| Analytics | PostHog |
 | CI | GitHub Actions |
 
 ## Prerequisites
@@ -180,6 +181,44 @@ agent-eval/
 ├── docker-compose.yml
 └── pyproject.toml
 ```
+
+## Deployment
+
+### Backend — Render
+
+1. Create a new **Web Service** on [Render](https://render.com).
+2. Connect the GitHub repo, set **Root Directory** to `.` (project root).
+3. Render auto-detects the `Procfile`. Set **Environment** to `Python`.
+4. Add environment variables:
+   - `DATABASE_URL` — Neon connection string
+   - `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`
+   - `CORS_ORIGINS` — your Vercel frontend URL (e.g. `https://eval.pemystack.com`)
+
+### Frontend — Vercel
+
+1. Import the repo on [Vercel](https://vercel.com).
+2. Set **Root Directory** to `web`.
+3. Framework preset: **Vite**.
+4. Add environment variables:
+   - `VITE_API_URL` — your Render backend URL + `/api` (e.g. `https://agent-eval-api.onrender.com/api`)
+   - `VITE_POSTHOG_KEY` — PostHog project API key
+   - `VITE_POSTHOG_HOST` — `https://us.i.posthog.com` (or EU: `https://eu.i.posthog.com`)
+
+### Custom domain — Spaceship DNS
+
+To point a subdomain (e.g. `eval.pemystack.com`) to Vercel:
+
+| Type | Host | Value |
+|------|------|-------|
+| CNAME | eval | cname.vercel-dns.com |
+
+To point a subdomain (e.g. `eval-api.pemystack.com`) to Render:
+
+| Type | Host | Value |
+|------|------|-------|
+| CNAME | eval-api | your-service.onrender.com |
+
+After adding DNS records, add the custom domains in Vercel and Render project settings. SSL is automatic.
 
 ## Security considerations
 
