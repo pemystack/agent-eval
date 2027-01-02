@@ -32,7 +32,7 @@ const ASSERTION_TYPES = [
 ];
 
 const PROVIDER_MODELS: Record<string, string[]> = {
-  openai: ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "o1", "o1-mini"],
+  openai: ["gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-4o", "gpt-4o-mini", "o3", "o3-mini", "o4-mini"],
   anthropic: [
     "claude-sonnet-4-6",
     "claude-opus-4-6",
