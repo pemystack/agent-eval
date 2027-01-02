@@ -126,36 +126,6 @@ export function Landing() {
         </div>
       </section>
 
-      <section className={styles.section}>
-        <span className={styles.eyebrow}>Stack</span>
-        <h2>Open source, model agnostic</h2>
-        <div className={styles.stackGrid}>
-          <div className={styles.stackItem}>
-            <strong>API</strong>
-            <span>Python 3.12, FastAPI</span>
-          </div>
-          <div className={styles.stackItem}>
-            <strong>Database</strong>
-            <span>Neon (PostgreSQL 16)</span>
-          </div>
-          <div className={styles.stackItem}>
-            <strong>Frontend</strong>
-            <span>TypeScript, React 18, Vite</span>
-          </div>
-          <div className={styles.stackItem}>
-            <strong>Hosting</strong>
-            <span>Vercel + Render</span>
-          </div>
-          <div className={styles.stackItem}>
-            <strong>Analytics</strong>
-            <span>PostHog</span>
-          </div>
-          <div className={styles.stackItem}>
-            <strong>Agents</strong>
-            <span>Any OpenAI-compatible API</span>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
