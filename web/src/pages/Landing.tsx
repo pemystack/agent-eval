@@ -136,19 +136,19 @@ export function Landing() {
           </div>
           <div className={styles.stackItem}>
             <strong>Database</strong>
-            <span>PostgreSQL 16 + pgvector</span>
+            <span>Neon (PostgreSQL 16)</span>
           </div>
           <div className={styles.stackItem}>
             <strong>Frontend</strong>
             <span>TypeScript, React 18, Vite</span>
           </div>
           <div className={styles.stackItem}>
-            <strong>Infra</strong>
-            <span>Docker Compose</span>
+            <strong>Hosting</strong>
+            <span>Vercel + Render</span>
           </div>
           <div className={styles.stackItem}>
-            <strong>CI</strong>
-            <span>GitHub Actions</span>
+            <strong>Analytics</strong>
+            <span>PostHog</span>
           </div>
           <div className={styles.stackItem}>
             <strong>Agents</strong>
