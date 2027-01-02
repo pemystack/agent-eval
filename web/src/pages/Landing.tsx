@@ -103,14 +103,6 @@ export function Landing({ onAuth }: LandingProps) {
             <Link to="/dashboard" className={styles.buttonPrimary}>
               Open Dashboard
             </Link>
-            <a
-              href="https://github.com/pemystack/agent-eval"
-              className={styles.buttonSecondary}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Source
-            </a>
           </div>
         ) : (
           <>
