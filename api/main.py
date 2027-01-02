@@ -11,7 +11,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from api.config import settings
 from api.database import Base, engine
 from api.models import EvalResult, EvalRun, EvalSpec  # noqa: F401
-from api.routers import compare, reports, results, runs, security, specs
+from api.routers import compare, reports, results, runs, security, specs, webhooks
 
 
 @asynccontextmanager
@@ -112,6 +112,7 @@ app.include_router(results.router, prefix="/api")
 app.include_router(compare.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")
 app.include_router(security.router, prefix="/api")
+app.include_router(webhooks.router, prefix="/api")
 
 
 @app.get("/api/health")

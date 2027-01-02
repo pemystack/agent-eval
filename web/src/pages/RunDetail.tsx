@@ -143,6 +143,15 @@ export function RunDetail() {
         </div>
       </div>
 
+      {!!(run.model_config_snapshot as Record<string, unknown>).system_prompt && (
+        <div className={styles.promptSection}>
+          <h3>System Prompt</h3>
+          <pre className={styles.promptPre}>
+            {(run.model_config_snapshot as Record<string, unknown>).system_prompt as string}
+          </pre>
+        </div>
+      )}
+
       <h2>Task Results</h2>
 
       <div className={styles.taskList}>

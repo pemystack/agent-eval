@@ -1,3 +1,4 @@
+import asyncio
 import time
 import uuid
 from datetime import UTC, datetime
@@ -34,16 +35,21 @@ async def execute_run(run_id: str) -> None:
 
         provider = config.get("provider", "openai")
 
+        exec_fn = (
+            _execute_task_anthropic
+            if provider == "anthropic"
+            else _execute_task_openai
+        )
+        results = await asyncio.gather(
+            *(exec_fn(config, task, i) for i, task in enumerate(spec.tasks))
+        )
+
         passed_count = 0
         failed_count = 0
         total_latency = 0
         total_cost = 0.0
 
-        for i, task in enumerate(spec.tasks):
-            if provider == "anthropic":
-                result = await _execute_task_anthropic(config, task, i)
-            else:
-                result = await _execute_task_openai(config, task, i)
+        for result in results:
             result.run_id = run.id
             db.add(result)
 

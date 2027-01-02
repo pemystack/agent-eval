@@ -66,6 +66,31 @@
   color: var(--muted);
 }
 
+.promptSection {
+  margin-bottom: 1.5rem;
+}
+
+.promptSection h3 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.promptPre {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+
 .passed {
   color: var(--success);
 }

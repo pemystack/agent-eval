@@ -6,39 +6,39 @@ import styles from "./Landing.module.css";
 const WORKFLOW_STEPS = [
   {
     number: "01",
-    title: "Register an agent",
+    title: "Define test scenarios",
     description:
-      "Point Agent Eval at any OpenAI-compatible API endpoint. Works with OpenAI, Anthropic, Ollama, vLLM, Groq, or your own models.",
+      "Create eval specs manually or import datasets from CSV/JSON. Define inputs, expected outputs, and assertions using 14 built-in criteria.",
   },
   {
     number: "02",
-    title: "Create test scenarios",
+    title: "Choose your model",
     description:
-      "Define evaluation datasets with inputs, expected outputs and assertions. Use 14 built-in criteria or write your own.",
+      "Pick a provider and model at run time — OpenAI, Anthropic, or any custom endpoint. Override temperature and system prompt per run.",
   },
   {
     number: "03",
-    title: "Execute evaluations",
+    title: "Execute in parallel",
     description:
-      "Run your scenarios against the agent. Each task records output, tool calls, latency, token usage and an execution trace.",
+      "Tasks run concurrently for fast results. Each task records output, tool calls, latency, token usage, cost, and a full execution trace.",
   },
   {
     number: "04",
-    title: "Assess results",
+    title: "Compare and detect regressions",
     description:
-      "Review pass/fail per task, inspect individual failures, and see which assertions caught issues. LLM judges are flagged as automated.",
+      "Run the same spec across models or prompt versions. The comparison view highlights regressions, improvements, and unchanged results.",
   },
   {
     number: "05",
-    title: "Compare versions",
+    title: "Integrate with CI/CD",
     description:
-      "Run the same scenarios against different models or prompts. The comparison view highlights regressions and improvements.",
+      "Use the webhook endpoint to trigger evals on every deploy. Set a pass rate threshold — fail the build if quality drops.",
   },
   {
     number: "06",
     title: "Export evidence",
     description:
-      "Generate assurance reports with full traces, scores and decisions. Download as structured JSON for audit trails.",
+      "Generate assurance reports with full traces, scores, and prompt versions. Download as structured JSON for audit trails.",
   },
 ];
 
