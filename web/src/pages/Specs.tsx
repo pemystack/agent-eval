@@ -131,6 +131,64 @@ export function Specs() {
     setSpecs((prev) => prev.filter((s) => s.id !== specId));
   };
 
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const text = evt.target?.result as string;
+        let imported: TaskForm[];
+
+        if (file.name.endsWith(".json")) {
+          const data = JSON.parse(text);
+          const items = Array.isArray(data) ? data : data.tasks ?? [];
+          imported = items.map((t: Record<string, unknown>) => ({
+            input: String(t.input ?? ""),
+            expected_output: String(t.expected_output ?? ""),
+            assertions: Array.isArray(t.assertions)
+              ? t.assertions.map((a: Record<string, unknown>) => ({
+                  type: String(a.type ?? "contains"),
+                  expected: String(a.expected ?? ""),
+                }))
+              : [{ type: "contains", expected: "" }],
+          }));
+        } else {
+          // CSV: columns are input, expected_output, assertion_type, assertion_expected
+          const lines = text.split("\n").filter((l) => l.trim());
+          const header = (lines[0] ?? "").toLowerCase();
+          const hasHeader = header.includes("input");
+          const rows = hasHeader ? lines.slice(1) : lines;
+          imported = rows.map((row) => {
+            const cols = row.match(/(".*?"|[^,]+)/g)?.map((c) =>
+              c.replace(/^"|"$/g, "").trim()
+            ) ?? [];
+            const assertionTypes = (cols[2] ?? "").split("|").filter(Boolean);
+            const assertionValues = (cols[3] ?? "").split("|");
+            return {
+              input: cols[0] ?? "",
+              expected_output: cols[1] ?? "",
+              assertions: assertionTypes.length > 0
+                ? assertionTypes.map((t, i) => ({
+                    type: t,
+                    expected: assertionValues[i] ?? "",
+                  }))
+                : [{ type: "contains", expected: "" }],
+            };
+          });
+        }
+
+        if (imported.length > 0) {
+          setTasks(imported);
+        }
+      } catch {
+        alert("Failed to parse file. Use JSON or CSV format.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
   const addTask = () => {
     setTasks((prev) => [
       ...prev,
@@ -316,13 +374,24 @@ export function Specs() {
           <div className={styles.formSection}>
             <div className={styles.sectionHeader}>
               <h3>Tasks</h3>
-              <button
-                type="button"
-                className={styles.addBtn}
-                onClick={addTask}
-              >
-                + Add Task
-              </button>
+              <div className={styles.sectionActions}>
+                <label className={styles.importBtn}>
+                  Import CSV/JSON
+                  <input
+                    type="file"
+                    accept=".csv,.json"
+                    onChange={handleImport}
+                    hidden
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={styles.addBtn}
+                  onClick={addTask}
+                >
+                  + Add Task
+                </button>
+              </div>
             </div>
 
             {tasks.map((task, ti) => (

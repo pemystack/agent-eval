@@ -169,6 +169,28 @@
   }
 }
 
+.sectionActions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.importBtn {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.importBtn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .addBtn {
   font-size: 0.75rem;
   font-weight: 600;
