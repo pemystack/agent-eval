@@ -9,36 +9,42 @@ const WORKFLOW_STEPS = [
     title: "Define test scenarios",
     description:
       "Create eval specs manually or import datasets from CSV/JSON. Define inputs, expected outputs, and assertions using 14 built-in criteria.",
+    docsLink: "/docs#define-scenarios",
   },
   {
     number: "02",
     title: "Choose your model",
     description:
       "Pick a provider and model at run time. Works with OpenAI, Anthropic, or any custom endpoint. Override temperature and system prompt per run.",
+    docsLink: "/docs#choose-model",
   },
   {
     number: "03",
     title: "Execute in parallel",
     description:
       "Tasks run concurrently for fast results. Each task records output, tool calls, latency, token usage, cost, and a full execution trace.",
+    docsLink: "/docs#execution",
   },
   {
     number: "04",
     title: "Compare and detect regressions",
     description:
       "Run the same spec across models or prompt versions. The comparison view highlights regressions, improvements, and unchanged results.",
+    docsLink: "/docs#compare",
   },
   {
     number: "05",
     title: "Integrate with CI/CD",
     description:
       "Use the webhook endpoint to trigger evals on every deploy. Set a pass rate threshold and fail the build if quality drops.",
+    docsLink: "/docs#ci-cd",
   },
   {
     number: "06",
     title: "Export evidence",
     description:
       "Generate assurance reports with full traces, scores, and prompt versions. Download as structured JSON for audit trails.",
+    docsLink: "/docs#export",
   },
 ];
 
@@ -175,6 +181,9 @@ export function Landing({ onAuth }: LandingProps) {
               <span className={styles.stepNumber}>{step.number}</span>
               <h3>{step.title}</h3>
               <p>{step.description}</p>
+              <Link to={step.docsLink} className={styles.stepLink}>
+                Learn more
+              </Link>
             </div>
           ))}
         </div>

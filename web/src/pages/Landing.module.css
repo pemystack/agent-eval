@@ -244,6 +244,18 @@
   line-height: 1.55;
 }
 
+.stepLink {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.stepLink:hover {
+  color: var(--accent-dark);
+}
+
 .criteriaGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

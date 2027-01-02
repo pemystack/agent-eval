@@ -7,6 +7,7 @@ import { Specs } from "./pages/Specs";
 import { Runs } from "./pages/Runs";
 import { RunDetail } from "./pages/RunDetail";
 import { Compare } from "./pages/Compare";
+import { Docs } from "./pages/Docs";
 import { getApiKey } from "./api";
 
 export function App() {
@@ -16,6 +17,7 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Landing onAuth={() => setAuthed(true)} />} />
+        <Route path="/docs" element={<Docs />} />
         {authed ? (
           <>
             <Route path="/dashboard" element={<Dashboard />} />
