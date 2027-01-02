@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { api, type Run, type Result } from "../api";
 import { StatusBadge } from "../components/StatusBadge";
 import styles from "./RunDetail.module.css";
 
 export function RunDetail() {
   const { runId } = useParams<{ runId: string }>();
+  const navigate = useNavigate();
   const [run, setRun] = useState<Run | null>(null);
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,6 +40,24 @@ export function RunDetail() {
     };
   }, [run?.status, fetchData]);
 
+  const handleRerun = async () => {
+    if (!run) return;
+    const config = run.model_config_snapshot as Record<string, unknown>;
+    const newRun = await api.runs.create(run.spec_id, {
+      model: config.model as string,
+      provider: config.provider as string,
+      temperature: config.temperature as number,
+      system_prompt: config.system_prompt as string | undefined,
+    });
+    navigate(`/runs/${newRun.id}`);
+  };
+
+  const handleDelete = async () => {
+    if (!run) return;
+    await api.runs.delete(run.id);
+    navigate("/runs");
+  };
+
   if (loading) return <p>Loading...</p>;
   if (!run) return <p>Run not found.</p>;
 
@@ -63,6 +82,9 @@ export function RunDetail() {
           <StatusBadge status={run.status} />
         </div>
         <div className={styles.headerActions}>
+          <button className={styles.rerunBtn} onClick={handleRerun}>
+            Rerun
+          </button>
           <a
             href={api.reports.exportUrl(run.id)}
             className={styles.exportBtn}
@@ -70,6 +92,9 @@ export function RunDetail() {
           >
             Export Report
           </a>
+          <button className={styles.deleteBtn} onClick={handleDelete}>
+            Delete
+          </button>
         </div>
       </div>
 
