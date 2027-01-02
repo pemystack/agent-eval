@@ -113,24 +113,32 @@ export function Landing({ onAuth }: LandingProps) {
             </a>
           </div>
         ) : (
-          <form className={styles.keyForm} onSubmit={handleSubmitKey}>
-            <input
-              className={styles.keyInput}
-              type="password"
-              value={keyInput}
-              onChange={(e) => setKeyInput(e.target.value)}
-              placeholder="Enter API key to get started"
-              required
-            />
-            <button
-              type="submit"
-              className={styles.buttonPrimary}
-              disabled={verifying}
-            >
-              {verifying ? "Verifying..." : "Access"}
-            </button>
-            {error && <span className={styles.keyError}>{error}</span>}
-          </form>
+          <>
+            <form className={styles.keyForm} onSubmit={handleSubmitKey}>
+              <input
+                className={styles.keyInput}
+                type="password"
+                value={keyInput}
+                onChange={(e) => setKeyInput(e.target.value)}
+                placeholder="Enter API key to get started"
+                required
+              />
+              <button
+                type="submit"
+                className={styles.buttonPrimary}
+                disabled={verifying}
+              >
+                {verifying ? "Verifying..." : "Access"}
+              </button>
+              {error && <span className={styles.keyError}>{error}</span>}
+            </form>
+            <p className={styles.requestAccess}>
+              Don't have an access key?{" "}
+              <a href="mailto:kennedy@pemystack.com?subject=Agent%20Eval%20Access%20Request&body=Hi%20Kennedy%2C%0A%0AI'd%20like%20to%20request%20access%20to%20Agent%20Eval.%0A%0AName%3A%20%0AUse%20case%3A%20">
+                Request access
+              </a>
+            </p>
+          </>
         )}
       </section>
 
