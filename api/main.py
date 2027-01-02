@@ -154,7 +154,7 @@ async def request_access(payload: AccessRequest):
 
     resend.Emails.send(
         {
-            "from": "Agent Eval <noreply@pemystack.com>",
+            "from": "Agent Eval <noreply@legal.pemystack.com>",
             "to": [settings.contact_email],
             "reply_to": payload.email,
             "subject": f"Agent Eval Access Request - {payload.name}",
