@@ -106,7 +106,12 @@ async def _execute_task_anthropic(
         temp = config.get("temperature", 0.0)
         if temp and temp > 0:
             create_kwargs["temperature"] = temp
-        response = await client.messages.create(**create_kwargs)
+        try:
+            response = await client.messages.create(**create_kwargs)
+        except TypeError:
+            # SDK version may not accept temperature as keyword arg
+            create_kwargs.pop("temperature", None)
+            response = await client.messages.create(**create_kwargs)
         latency_ms = int((time.monotonic() - start) * 1000)
 
         actual_output = ""

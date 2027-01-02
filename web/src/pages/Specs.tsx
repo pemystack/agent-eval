@@ -36,7 +36,7 @@ const PROVIDER_MODELS: Record<string, string[]> = {
   anthropic: [
     "claude-sonnet-4-6",
     "claude-opus-4-6",
-    "claude-haiku-4-5",
+    "claude-haiku-4-5-20251001",
   ],
   custom: [],
 };
@@ -474,6 +474,9 @@ export function Specs() {
         <div className={styles.overlay} onClick={() => setRunSpec(null)}>
           <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
             <h3>Run: {runSpec.name}</h3>
+            <p className={styles.dialogHint}>
+              Override the spec defaults for this run. Change the model to compare results across providers.
+            </p>
             <div className={styles.fieldRow}>
               <label className={styles.label}>
                 Provider
