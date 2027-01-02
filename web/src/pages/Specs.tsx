@@ -453,13 +453,13 @@ export function Specs() {
               </div>
               <div className={styles.actions}>
                 <button
-                  className={styles.runBtn}
+                  className="btn btn-primary"
                   onClick={() => openRunDialog(spec)}
                 >
                   Run Eval
                 </button>
                 <button
-                  className={styles.deleteBtn}
+                  className="btn btn-danger"
                   onClick={() => handleDelete(spec.id)}
                 >
                   Delete
@@ -546,10 +546,10 @@ export function Specs() {
               />
             </label>
             <div className={styles.dialogActions}>
-              <button className={styles.deleteBtn} onClick={() => setRunSpec(null)}>
+              <button className="btn btn-outline" onClick={() => setRunSpec(null)}>
                 Cancel
               </button>
-              <button className={styles.runBtn} onClick={handleRun}>
+              <button className="btn btn-primary" onClick={handleRun}>
                 Run
               </button>
             </div>

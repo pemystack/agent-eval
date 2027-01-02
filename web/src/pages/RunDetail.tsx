@@ -82,17 +82,17 @@ export function RunDetail() {
           <StatusBadge status={run.status} />
         </div>
         <div className={styles.headerActions}>
-          <button className={styles.rerunBtn} onClick={handleRerun}>
+          <button className="btn btn-primary" onClick={handleRerun}>
             Rerun
           </button>
           <a
             href={api.reports.exportUrl(run.id)}
-            className={styles.exportBtn}
+            className="btn btn-outline"
             download
           >
             Export Report
           </a>
-          <button className={styles.deleteBtn} onClick={handleDelete}>
+          <button className="btn btn-danger" onClick={handleDelete}>
             Delete
           </button>
         </div>
