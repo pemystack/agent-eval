@@ -188,7 +188,7 @@ agent-eval/
 
 1. Create a new **Web Service** on [Render](https://render.com).
 2. Connect the GitHub repo, set **Root Directory** to `.` (project root).
-3. Render auto-detects the `Procfile`. Set **Environment** to `Python`.
+3. Render auto-detects the `Procfile`. Set **Environment** to `Python`. Python 3.12 is pinned via `.python-version`.
 4. Add environment variables:
    - `DATABASE_URL` — Neon connection string
    - `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`
