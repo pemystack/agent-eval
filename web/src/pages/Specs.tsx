@@ -47,6 +47,12 @@ export function Specs() {
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const [runSpec, setRunSpec] = useState<Spec | null>(null);
+  const [runProvider, setRunProvider] = useState("anthropic");
+  const [runModel, setRunModel] = useState("claude-sonnet-4-6");
+  const [runTemperature, setRunTemperature] = useState(0);
+  const [runSystemPrompt, setRunSystemPrompt] = useState("");
+
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [provider, setProvider] = useState("openai");
@@ -99,8 +105,24 @@ export function Specs() {
     }
   };
 
-  const handleRun = async (specId: string) => {
-    await api.runs.create(specId);
+  const openRunDialog = (spec: Spec) => {
+    const config = spec.agent_config as Record<string, unknown>;
+    setRunProvider((config.provider as string) || "openai");
+    setRunModel((config.model as string) || "");
+    setRunTemperature((config.temperature as number) ?? 0);
+    setRunSystemPrompt((config.system_prompt as string) || "");
+    setRunSpec(spec);
+  };
+
+  const handleRun = async () => {
+    if (!runSpec) return;
+    await api.runs.create(runSpec.id, {
+      model: runModel,
+      provider: runProvider,
+      temperature: runTemperature,
+      system_prompt: runSystemPrompt || undefined,
+    });
+    setRunSpec(null);
     window.location.href = "/runs";
   };
 
@@ -208,7 +230,7 @@ export function Specs() {
           </div>
 
           <div className={styles.formSection}>
-            <h3>Agent Configuration</h3>
+            <h3>Default Agent Configuration</h3>
             <div className={styles.fieldRow}>
               <label className={styles.label}>
                 Provider
@@ -432,7 +454,7 @@ export function Specs() {
               <div className={styles.actions}>
                 <button
                   className={styles.runBtn}
-                  onClick={() => handleRun(spec.id)}
+                  onClick={() => openRunDialog(spec)}
                 >
                   Run Eval
                 </button>
@@ -445,6 +467,90 @@ export function Specs() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {runSpec && (
+        <div className={styles.overlay} onClick={() => setRunSpec(null)}>
+          <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+            <h3>Run: {runSpec.name}</h3>
+            <div className={styles.fieldRow}>
+              <label className={styles.label}>
+                Provider
+                <select
+                  className={styles.input}
+                  value={runProvider}
+                  onChange={(e) => {
+                    const p = e.target.value;
+                    setRunProvider(p);
+                    const models = PROVIDER_MODELS[p];
+                    if (models && models.length > 0) {
+                      setRunModel(models[0] ?? "");
+                    } else {
+                      setRunModel("");
+                    }
+                  }}
+                >
+                  <option value="openai">OpenAI</option>
+                  <option value="anthropic">Anthropic</option>
+                  <option value="custom">Custom endpoint</option>
+                </select>
+              </label>
+              <label className={styles.label}>
+                Model
+                {PROVIDER_MODELS[runProvider]?.length ? (
+                  <select
+                    className={styles.input}
+                    value={runModel}
+                    onChange={(e) => setRunModel(e.target.value)}
+                  >
+                    {PROVIDER_MODELS[runProvider]?.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    className={styles.input}
+                    type="text"
+                    value={runModel}
+                    onChange={(e) => setRunModel(e.target.value)}
+                    placeholder="model-name"
+                  />
+                )}
+              </label>
+            </div>
+            <label className={styles.label}>
+              Temperature
+              <input
+                className={styles.input}
+                type="number"
+                min="0"
+                max="2"
+                step="0.1"
+                value={runTemperature}
+                onChange={(e) => setRunTemperature(Number(e.target.value))}
+              />
+            </label>
+            <label className={styles.label}>
+              System Prompt
+              <textarea
+                className={styles.textarea}
+                value={runSystemPrompt}
+                onChange={(e) => setRunSystemPrompt(e.target.value)}
+                rows={3}
+              />
+            </label>
+            <div className={styles.dialogActions}>
+              <button className={styles.deleteBtn} onClick={() => setRunSpec(null)}>
+                Cancel
+              </button>
+              <button className={styles.runBtn} onClick={handleRun}>
+                Run
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -114,10 +114,13 @@ export const api = {
     list: (specId?: string) =>
       request<Run[]>(`/runs${specId ? `?spec_id=${specId}` : ""}`),
     get: (id: string) => request<Run>(`/runs/${id}`),
-    create: (specId: string) =>
+    create: (specId: string, overrides?: { model?: string; provider?: string; temperature?: number; system_prompt?: string }) =>
       request<Run>("/runs", {
         method: "POST",
-        body: JSON.stringify({ spec_id: specId }),
+        body: JSON.stringify({
+          spec_id: specId,
+          ...overrides,
+        }),
       }),
     delete: (id: string) =>
       request<void>(`/runs/${id}`, { method: "DELETE" }),

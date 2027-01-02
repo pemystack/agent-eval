@@ -73,6 +73,10 @@ class SpecResponse(BaseModel):
 
 class RunCreate(BaseModel):
     spec_id: UUID
+    model: str | None = None
+    provider: str | None = None
+    temperature: float | None = None
+    system_prompt: str | None = None
 
 
 class RunResponse(BaseModel):

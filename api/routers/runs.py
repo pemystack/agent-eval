@@ -23,10 +23,20 @@ async def create_run(
     if not spec:
         raise HTTPException(status_code=404, detail="Spec not found")
 
+    config_snapshot = dict(spec.agent_config)
+    if payload.model:
+        config_snapshot["model"] = payload.model
+    if payload.provider:
+        config_snapshot["provider"] = payload.provider
+    if payload.temperature is not None:
+        config_snapshot["temperature"] = payload.temperature
+    if payload.system_prompt is not None:
+        config_snapshot["system_prompt"] = payload.system_prompt
+
     run = EvalRun(
         spec_id=spec.id,
         status="pending",
-        model_config_snapshot=spec.agent_config,
+        model_config_snapshot=config_snapshot,
     )
     db.add(run)
     await db.commit()
