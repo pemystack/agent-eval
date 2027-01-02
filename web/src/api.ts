@@ -13,22 +13,21 @@ export function clearApiKey() {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
   const key = getApiKey();
-  if (!key) {
-    window.location.href = "/";
-    return new Promise(() => {}); // never resolves — page is redirecting
+  if (key) {
+    headers["X-API-Key"] = key;
   }
   const res = await fetch(`${BASE}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      "X-API-Key": key,
-    },
+    headers,
     ...init,
   });
   if (res.status === 401) {
     clearApiKey();
     window.location.href = "/";
-    return new Promise(() => {});
+    throw new Error("Unauthorized");
   }
   if (!res.ok) {
     const body = await res.text();
