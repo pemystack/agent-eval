@@ -4,7 +4,6 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.config import settings
 from api.database import get_db
 from api.models.api_key import ApiKey
 
@@ -16,17 +15,6 @@ async def get_current_tenant(
     key = request.headers.get("X-API-Key", "")
     if not key:
         raise HTTPException(status_code=401, detail="API key required")
-
-    if settings.agent_eval_api_key and key == settings.agent_eval_api_key:
-        result = await db.execute(
-            select(ApiKey).where(ApiKey.is_admin.is_(True), ApiKey.is_active.is_(True))
-        )
-        admin = result.scalar_one_or_none()
-        if admin:
-            return admin.id
-        raise HTTPException(
-            status_code=401, detail="Admin key not configured in database"
-        )
 
     key_hash = ApiKey.hash_key(key)
     result = await db.execute(

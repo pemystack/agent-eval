@@ -143,10 +143,6 @@ async def verify_api_key(request: Request, db: AsyncSession = Depends(get_db)):
     key = request.headers.get("X-API-Key", "")
     if not key:
         return JSONResponse(status_code=401, content={"valid": False})
-    # Check admin env var
-    if settings.agent_eval_api_key and key == settings.agent_eval_api_key:
-        return {"valid": True}
-    # Check database
     key_hash = ApiKey.hash_key(key)
     result = await db.execute(
         select(ApiKey).where(ApiKey.key_hash == key_hash, ApiKey.is_active.is_(True))
