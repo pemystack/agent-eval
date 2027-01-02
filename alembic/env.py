@@ -1,12 +1,12 @@
 import asyncio
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from api.database import Base, db_url
-from api.models import EvalSpec, EvalRun, EvalResult  # noqa: F401
+from alembic import context
+from api.database import Base, connect_args, db_url
+from api.models import EvalResult, EvalRun, EvalSpec  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:
@@ -35,6 +35,7 @@ async def run_async_migrations() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
